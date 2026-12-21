@@ -124,6 +124,53 @@
           <button onclick="openDebtModal()" class="bg-rose-600 text-white py-2.5 rounded-xl font-bold text-sm shadow">📝 เซ็น/ค้างจ่าย</button>
         </div>
       </div>
+    <!-- กล่องเจ้าหนี้ & ลูกหนี้ร้านค้า -->
+<div id="ledger-section" class="mt-4 space-y-3">
+  <div class="grid grid-cols-2 gap-2.5">
+    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+      <div class="text-xs text-rose-700 font-semibold">ยอดรวมเจ้าหนี้ร้านค้า</div>
+      <div id="total-creditors" class="text-xl font-bold text-rose-800 mt-0.5">฿0</div>
+    </div>
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+      <div class="text-xs text-amber-700 font-semibold">ยอดรวมลูกหนี้ร้านค้า</div>
+      <div id="total-debtors" class="text-xl font-bold text-amber-800 mt-0.5">฿0</div>
+    </div>
+  </div>
+
+  <!-- ฟอร์มเพิ่มรายชื่อ / ตั้งยอดเจ้าหนี้หรือลูกหนี้ -->
+  <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+    <div class="text-sm font-bold text-slate-800">เพิ่ม/บันทึก เจ้าหนี้ • ลูกหนี้รายคน</div>
+    <div class="grid grid-cols-2 gap-2">
+      <select id="ledger-type" class="border rounded-xl px-3 py-2 text-sm bg-slate-50">
+        <option value="debtor">ลูกหนี้ร้านค้า</option>
+        <option value="creditor">เจ้าหนี้ร้านค้า</option>
+      </select>
+      <input id="ledger-name" type="text" placeholder="ชื่อคน / ชื่อร้านยี่ปั๊ว"
+        class="border rounded-xl px-3 py-2 text-sm" />
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <input id="ledger-amount" type="number" min="0" step="0.01" placeholder="ยอดเงิน (บาท)"
+        class="border rounded-xl px-3 py-2 text-sm" />
+      <button onclick="saveLedgerEntry()"
+        class="bg-slate-900 text-white rounded-xl py-2 text-sm font-bold">
+        + บันทึกยอด
+      </button>
+    </div>
+  </div>
+
+  <!-- รายชื่อแยกเป็นคนๆ + ปุ่มตัดชำระ -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div class="bg-white border border-slate-200 rounded-2xl p-3">
+      <div class="text-sm font-bold text-rose-700 mb-2">รายชื่อเจ้าหนี้</div>
+      <div id="creditors-list" class="space-y-2 text-sm"></div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-2xl p-3">
+      <div class="text-sm font-bold text-amber-700 mb-2">รายชื่อลูกหนี้</div>
+      <div id="debtors-list" class="space-y-2 text-sm"></div>
+    </div>
+  </div>
+</div>
+
     </section>
 
     <!-- TAB 3: สต็อกสินค้า (แยกออกจากหน้าขาย) -->
@@ -225,6 +272,19 @@
         <h3 class="font-bold text-sm text-slate-800">🧾 รายการบิล (กด "แก้ไข" เพื่อแก้บิลที่กดผิด)</h3>
         <div id="tx-list" class="space-y-2 text-sm max-h-72 overflow-y-auto"></div>
       </div>
+      <!-- สรุปรายงานเจ้าหนี้-ลูกหนี้ในหน้าสรุป -->
+<div id="summary-ledger-card" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+  <div class="flex items-center justify-between">
+    <h3 class="font-bold text-slate-800">สรุปเจ้าหนี้ & ลูกหนี้ร้านค้า</h3>
+    <span id="summary-net-ledger" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100">สุทธิ ฿0</span>
+  </div>
+  <div class="grid grid-cols-2 gap-3 text-sm">
+    <div>เจ้าหนี้คงค้าง: <strong id="summary-creditors-total" class="text-rose-700">฿0</strong></div>
+    <div>ลูกหนี้คงค้าง: <strong id="summary-debtors-total" class="text-amber-700">฿0</strong></div>
+  </div>
+  <div id="summary-ledger-top" class="text-xs text-slate-600 pt-1 border-t border-slate-100"></div>
+</div>
+
     </section>
   </main>
 
@@ -989,6 +1049,165 @@ function unlockAdmin() {
 if (sessionStorage.getItem(ADMIN_UNLOCK_KEY) === "1") {
   document.getElementById("admin-lock-screen").classList.add("hidden");
 }
+    const ledgerState = { creditors: {}, debtors: {} };
+
+function fmtBaht(n) {
+  return "฿" + Number(n || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 });
+}
+
+function normalizePersonKey(name) {
+  return String(name || "").trim().toLowerCase().replace(/\s+/g, "_");
+}
+
+// เรียกฟังก์ชันนี้ตอนบันทึกบิลขายที่ "เซ็น / ค้างจ่าย"
+async function addCreditSaleToDebtor(customerName, amount, sourceNote = "ยอดเซ็นหน้าขายของ") {
+  const cleanName = (customerName || "").trim();
+  const amt = Number(amount || 0);
+  if (!cleanName || amt <= 0) return;
+
+  const key = normalizePersonKey(cleanName);
+  const ref = db.ref(`debtors/${key}`);
+  await ref.transaction((curr) => {
+    const prev = curr || { name: cleanName, balance: 0 };
+    return {
+      name: prev.name || cleanName,
+      balance: Number(((Number(prev.balance) || 0) + amt).toFixed(2)),
+      lastSource: sourceNote,
+      updatedAt: Date.now()
+    };
+  });
+
+  await db.ref("debtLogs").push({
+    type: "debtor",
+    action: "credit_sale",
+    personKey: key,
+    name: cleanName,
+    amount: amt,
+    at: Date.now()
+  });
+}
+
+async function saveLedgerEntry() {
+  const type = document.getElementById("ledger-type").value; // 'debtor' | 'creditor'
+  const name = (document.getElementById("ledger-name").value || "").trim();
+  const amount = Number(document.getElementById("ledger-amount").value || 0);
+
+  if (!name) return alert("กรอกชื่อเจ้าหนี้หรือลูกหนี้ก่อนครับ");
+  if (!(amount > 0)) return alert("กรอกยอดเงินให้มากกว่า 0 ครับ");
+
+  const key = normalizePersonKey(name);
+  const ref = db.ref(`${type}s/${key}`);
+  await ref.transaction((curr) => {
+    const prev = curr || { name, balance: 0 };
+    return {
+      name: prev.name || name,
+      balance: Number(((Number(prev.balance) || 0) + amount).toFixed(2)),
+      updatedAt: Date.now()
+    };
+  });
+
+  await db.ref("debtLogs").push({
+    type,
+    action: "add",
+    personKey: key,
+    name,
+    amount,
+    at: Date.now()
+  });
+
+  document.getElementById("ledger-name").value = "";
+  document.getElementById("ledger-amount").value = "";
+}
+
+// ตัดชำระ: เว้นว่างหรือใส่ยอดเท่ากับคงค้าง = ปิดยอดทั้งหมด / ใส่น้อยกว่า = ตัดบางส่วน
+async function settleLedger(type, key, fullBalance) {
+  const raw = prompt(
+    `ตัดชำระ (${type === "debtor" ? "ลูกหนี้" : "เจ้าหนี้"})\nยอดคงค้าง ${fmtBaht(fullBalance)}\nใส่ยอดที่จ่ายจริง (เว้นว่าง = ตัดทั้งหมด):`,
+    String(fullBalance)
+  );
+  if (raw === null) return;
+
+  const payAmt = raw.trim() === "" ? Number(fullBalance) : Number(raw);
+  if (!Number.isFinite(payAmt) || payAmt <= 0) return alert("ยอดตัดชำระไม่ถูกต้องครับ");
+  if (payAmt > Number(fullBalance)) return alert("ยอดตัดชำระเกินยอดคงค้างครับ");
+
+  const remaining = Number((Number(fullBalance) - payAmt).toFixed(2));
+  const ref = db.ref(`${type}s/${key}`);
+  const personName = (ledgerState[type + "s"][key] && ledgerState[type + "s"][key].name) || key;
+
+  if (remaining <= 0) {
+    await ref.remove();
+  } else {
+    await ref.update({ balance: remaining, updatedAt: Date.now() });
+  }
+
+  await db.ref("debtLogs").push({
+    type,
+    action: remaining <= 0 ? "settle_full" : "settle_partial",
+    personKey: key,
+    name: personName,
+    amount: payAmt,
+    remaining: Math.max(0, remaining),
+    at: Date.now()
+  });
+}
+
+function renderLedgerUI() {
+  const credEntries = Object.entries(ledgerState.creditors || {}).filter(([, v]) => Number(v.balance) > 0);
+  const debtEntries = Object.entries(ledgerState.debtors || {}).filter(([, v]) => Number(v.balance) > 0);
+
+  const totalCred = credEntries.reduce((s, [, v]) => s + Number(v.balance || 0), 0);
+  const totalDebt = debtEntries.reduce((s, [, v]) => s + Number(v.balance || 0), 0);
+
+  const renderRows = (entries, type) => entries.length
+    ? entries.map(([key, v]) => `
+        <div class="flex items-center justify-between gap-2 border border-slate-100 rounded-xl px-2.5 py-2">
+          <div>
+            <div class="font-semibold text-slate-800">${v.name}</div>
+            <div class="text-xs text-slate-500">คงค้าง ${fmtBaht(v.balance)}</div>
+          </div>
+          <button onclick="settleLedger('${type}', '${key}', ${Number(v.balance)})"
+            class="bg-emerald-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold shrink-0">
+            ตัดชำระ
+          </button>
+        </div>
+      `).join("")
+    : `<div class="text-xs text-slate-400">ไม่มีรายการคงค้าง</div>`;
+
+  const elCredList = document.getElementById("creditors-list");
+  const elDebtList = document.getElementById("debtors-list");
+  if (elCredList) elCredList.innerHTML = renderRows(credEntries, "creditor");
+  if (elDebtList) elDebtList.innerHTML = renderRows(debtEntries, "debtor");
+
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setText("total-creditors", fmtBaht(totalCred));
+  setText("total-debtors", fmtBaht(totalDebt));
+  setText("summary-creditors-total", fmtBaht(totalCred));
+  setText("summary-debtors-total", fmtBaht(totalDebt));
+
+  const net = totalDebt - totalCred;
+  setText("summary-net-ledger", `ส่วนต่าง (ลูกหนี้-เจ้าหนี้) ${fmtBaht(net)}`);
+
+  const topDebt = debtEntries.sort((a, b) => b[1].balance - a[1].balance)[0];
+  const topCred = credEntries.sort((a, b) => b[1].balance - a[1].balance)[0];
+  const elTop = document.getElementById("summary-ledger-top");
+  if (elTop) {
+    elTop.textContent =
+      `ลูกหนี้สูงสุด: ${topDebt ? `${topDebt[1].name} (${fmtBaht(topDebt[1].balance)})` : "-"} | ` +
+      `เจ้าหนี้สูงสุด: ${topCred ? `${topCred[1].name} (${fmtBaht(topCred[1].balance)})` : "-"}`;
+  }
+}
+
+db.ref("creditors").on("value", (snap) => {
+  ledgerState.creditors = snap.val() || {};
+  renderLedgerUI();
+});
+
+db.ref("debtors").on("value", (snap) => {
+  ledgerState.debtors = snap.val() || {};
+  renderLedgerUI();
+});
+
 </script>
 </body>
 </html>
