@@ -88,6 +88,25 @@
           class="flex-1 bg-white border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-green-600" />
         <button onclick="handleBarcodeInput()" class="bg-slate-800 text-white px-4 rounded-xl font-bold text-sm">เพิ่ม</button>
       </div>
+      const PRODUCT_CATEGORIES = [
+  { key: "all",      label: "ทั้งหมด" },
+  { key: "drink",    label: "เครื่องดื่ม & น้ำแข็ง" },
+  { key: "alcohol",  label: "เหล้า & เบียร์" },
+  { key: "icecream", label: "ไอศกรีม" },
+  { key: "snack",    label: "ขนม & กับแกล้ม" },
+  { key: "grocery",  label: "บะหมี่ & ของแห้ง" },
+  { key: "fuel",     label: "น้ำมันขวด & รถ" },
+  { key: "home",     label: "ของใช้ในบ้าน" },
+  { key: "other",    label: "อื่นๆ" }
+];
+<!-- ช่องค้นหาชื่อสินค้า & ปุ่มกรองหมวดหมู่ -->
+<div class="space-y-2 mt-2">
+  <input id="product-search-input" type="text" oninput="filterQuickProducts()"
+    placeholder="ค้นหาชื่อสินค้า (เช่น เบียร์, น้ำมัน, ไอติม)..."
+    class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-green-600" />
+  <div id="category-filter-bar" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+</div>
+
 
       <div id="quick-products-grid" class="grid grid-cols-2 gap-2.5"></div>
 
@@ -1208,6 +1227,60 @@ db.ref("debtors").on("value", (snap) => {
   renderLedgerUI();
 });
 
+ const PRODUCT_CATEGORIES = [
+  { key: "all",      label: "ทั้งหมด" },
+  { key: "drink",    label: "เครื่องดื่ม & น้ำแข็ง" },
+  { key: "alcohol",  label: "เหล้า & เบียร์" },
+  { key: "icecream", label: "ไอศกรีม" },
+  { key: "snack",    label: "ขนม & กับแกล้ม" },
+  { key: "grocery",  label: "บะหมี่ & ของแห้ง" },
+  { key: "fuel",     label: "น้ำมันขวด & รถ" },
+  { key: "home",     label: "ของใช้ในบ้าน" },
+  { key: "other",    label: "อื่นๆ" }
+];
+
+let activeCategory = "all";
+
+function renderCategoryFilterBar() {
+  const bar = document.getElementById("category-filter-bar");
+  if (!bar) return;
+  bar.innerHTML = PRODUCT_CATEGORIES.map((c) => {
+    const isActive = activeCategory === c.key;
+    const cls = isActive
+      ? "bg-green-700 text-white border-green-700"
+      : "bg-white text-slate-700 border-slate-300";
+    return `<button type="button" onclick="selectCategory('${c.key}')"
+      class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border ${cls}">
+      ${c.label}
+    </button>`;
+  }).join("");
+}
+
+function selectCategory(catKey) {
+  activeCategory = catKey;
+  renderCategoryFilterBar();
+  filterQuickProducts();
+}
+
+function filterQuickProducts() {
+  const q = (document.getElementById("product-search-input")?.value || "").trim().toLowerCase();
+  const grid = document.getElementById("quick-products-grid");
+  if (!grid) return;
+
+  // กรองจากการ์ดสินค้าที่วาดอยู่ในหน้าเว็บแล้ว (ไม่ต้องรื้อฟังก์ชันเดิม)
+  const cards = Array.from(grid.children);
+  cards.forEach((card) => {
+    const text = (card.textContent || "").toLowerCase();
+    const cat = (card.dataset.category || "other").toLowerCase();
+    const matchCat = activeCategory === "all" || cat === activeCategory;
+    const matchText = !q || text.includes(q);
+    card.classList.toggle("hidden", !(matchCat && matchText));
+  });
+}
+
+// เรียกสร้างแถบหมวดหมู่ตอนเปิดหน้าเว็บ
+renderCategoryFilterBar();
+   
 </script>
 </body>
 </html>
