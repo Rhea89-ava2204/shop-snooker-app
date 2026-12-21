@@ -13,6 +13,28 @@
   </style>
 </head>
 <body class="text-slate-900 pb-24">
+  <!-- Lock Screen หลังบ้าน (PIN 6 หลัก) -->
+<div id="admin-lock-screen" class="fixed inset-0 bg-slate-900 text-white z-50 flex items-center justify-center p-4">
+  <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 w-full max-w-xs space-y-4 text-center shadow-2xl">
+    <div class="text-3xl">🔐</div>
+    <div>
+      <h2 class="text-lg font-bold">ล็อกหลังบ้านร้านพ่อแม่</h2>
+      <p class="text-xs text-slate-300 mt-0.5">ใส่รหัส PIN 6 หลักเพื่อเข้าใช้งาน</p>
+    </div>
+
+    <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]*"
+      placeholder="••••••"
+      onkeydown="if(event.key==='Enter') unlockAdmin()"
+      class="w-full bg-slate-900 border-2 border-slate-600 focus:border-green-400 rounded-2xl px-4 py-3 text-center text-2xl tracking-[0.45em] font-bold outline-none" />
+
+    <p id="admin-pin-error" class="text-xs text-rose-400 hidden">รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง</p>
+
+    <button onclick="unlockAdmin()" class="w-full bg-green-600 hover:bg-green-500 text-white py-3 rounded-2xl font-bold text-sm shadow">
+      ปลดล็อกหลังบ้าน
+    </button>
+  </div>
+</div>
+
 
   <!-- Header -->
   <header class="bg-green-700 text-white px-4 py-3 shadow-md sticky top-0 z-20 flex justify-between items-center">
@@ -22,7 +44,10 @@
     </div>
     <div class="flex items-center gap-2">
       <button onclick="enableSoundAlert()" id="btn-sound" class="bg-green-800/80 border border-green-400/50 text-xs px-2.5 py-1.5 rounded-lg font-semibold">
-        🔔 เปิดเสียง
+        🔔 เปิดเสียง<button onclick="lockAdmin()" class="bg-green-900/80 border border-green-400/40 text-xs px-2.5 py-1.5 rounded-lg font-semibold">
+  🔒 ล็อก
+</button>
+
       </button>
       <div class="text-right">
         <div class="text-[10px] text-green-200 flex items-center justify-end gap-1">
@@ -920,6 +945,50 @@ const firebaseConfig = {
     function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); }
 
     document.getElementById('header-date').innerText = new Date().toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  </script>
+  </script>// [3] รหัส PIN 6 หลักเริ่มต้นของหลังบ้าน (เปลี่ยนได้)
+const DEFAULT_ADMIN_PIN = "123456";
+const ADMIN_PIN_KEY = "shop_admin_pin_6";
+const ADMIN_UNLOCK_KEY = "shop_admin_unlocked_session";
+
+function getAdminPin() {
+  return localStorage.getItem(ADMIN_PIN_KEY) || DEFAULT_ADMIN_PIN;
+}
+
+function setAdminPin(newPin) {
+  if (!/^\d{6}$/.test(newPin)) return alert("ต้องเป็นตัวเลข 6 หลักเท่านั้นครับ");
+  localStorage.setItem(ADMIN_PIN_KEY, newPin);
+  alert("เปลี่ยนรหัส PIN 6 หลักเรียบร้อยแล้ว");
+}
+
+function lockAdmin() {
+  sessionStorage.removeItem(ADMIN_UNLOCK_KEY);
+  const input = document.getElementById("admin-pin-input");
+  const err = document.getElementById("admin-pin-error");
+  if (input) input.value = "";
+  if (err) err.classList.add("hidden");
+  document.getElementById("admin-lock-screen").classList.remove("hidden");
+}
+
+function unlockAdmin() {
+  const input = document.getElementById("admin-pin-input");
+  const err = document.getElementById("admin-pin-error");
+  const entered = (input.value || "").trim();
+
+  if (entered === getAdminPin()) {
+    sessionStorage.setItem(ADMIN_UNLOCK_KEY, "1");
+    err.classList.add("hidden");
+    document.getElementById("admin-lock-screen").classList.add("hidden");
+  } else {
+    err.classList.remove("hidden");
+    input.value = "";
+    input.focus();
+  }
+}
+
+// ตรวจสถานะตอนเปิดหน้าเว็บ (ใช้ sessionStorage ปิดแท็บ/ปิดแอปแล้วล็อกใหม่)
+if (sessionStorage.getItem(ADMIN_UNLOCK_KEY) === "1") {
+  document.getElementById("admin-lock-screen").classList.add("hidden");
+}
+
 </body>
 </html>
