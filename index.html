@@ -10,31 +10,32 @@
     body { font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; background: #fbf7ee; }
     .tab-active { color: #15803d; font-weight: 700; border-top: 3px solid #15803d; background: #f0fdf4; }
     .cal-day { min-height: 68px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="text-slate-900 pb-24">
   <!-- Lock Screen หลังบ้าน (PIN 6 หลัก) -->
-<div id="admin-lock-screen" class="fixed inset-0 bg-slate-900 text-white z-50 flex items-center justify-center p-4">
-  <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 w-full max-w-xs space-y-4 text-center shadow-2xl">
-    <div class="text-3xl">🔐</div>
-    <div>
-      <h2 class="text-lg font-bold">ล็อกหลังบ้านร้านพ่อแม่</h2>
-      <p class="text-xs text-slate-300 mt-0.5">ใส่รหัส PIN 6 หลักเพื่อเข้าใช้งาน</p>
+  <div id="admin-lock-screen" class="fixed inset-0 bg-slate-900 text-white z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 w-full max-w-xs space-y-4 text-center shadow-2xl">
+      <div class="text-3xl">🔐</div>
+      <div>
+        <h2 class="text-lg font-bold">ล็อกหลังบ้านร้านพ่อแม่</h2>
+        <p class="text-xs text-slate-300 mt-0.5">ใส่รหัส PIN 6 หลักเพื่อเข้าใช้งาน</p>
+      </div>
+
+      <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]*"
+        placeholder="••••••"
+        onkeydown="if(event.key==='Enter') unlockAdmin()"
+        class="w-full bg-slate-900 border-2 border-slate-600 focus:border-green-400 rounded-2xl px-4 py-3 text-center text-2xl tracking-[0.45em] font-bold outline-none" />
+
+      <p id="admin-pin-error" class="text-xs text-rose-400 hidden">รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง</p>
+
+      <button onclick="unlockAdmin()" class="w-full bg-green-600 hover:bg-green-500 text-white py-3 rounded-2xl font-bold text-sm shadow">
+        ปลดล็อกหลังบ้าน
+      </button>
     </div>
-
-    <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]*"
-      placeholder="••••••"
-      onkeydown="if(event.key==='Enter') unlockAdmin()"
-      class="w-full bg-slate-900 border-2 border-slate-600 focus:border-green-400 rounded-2xl px-4 py-3 text-center text-2xl tracking-[0.45em] font-bold outline-none" />
-
-    <p id="admin-pin-error" class="text-xs text-rose-400 hidden">รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง</p>
-
-    <button onclick="unlockAdmin()" class="w-full bg-green-600 hover:bg-green-500 text-white py-3 rounded-2xl font-bold text-sm shadow">
-      ปลดล็อกหลังบ้าน
-    </button>
   </div>
-</div>
-
 
   <!-- Header -->
   <header class="bg-green-700 text-white px-4 py-3 shadow-md sticky top-0 z-20 flex justify-between items-center">
@@ -44,10 +45,10 @@
     </div>
     <div class="flex items-center gap-2">
       <button onclick="enableSoundAlert()" id="btn-sound" class="bg-green-800/80 border border-green-400/50 text-xs px-2.5 py-1.5 rounded-lg font-semibold">
-        🔔 เปิดเสียง<button onclick="lockAdmin()" class="bg-green-900/80 border border-green-400/40 text-xs px-2.5 py-1.5 rounded-lg font-semibold">
-  🔒 ล็อก
-</button>
-
+        🔔 เปิดเสียง
+      </button>
+      <button onclick="lockAdmin()" class="bg-green-900/80 border border-green-400/40 text-xs px-2.5 py-1.5 rounded-lg font-semibold">
+        🔒 ล็อก
       </button>
       <div class="text-right">
         <div class="text-[10px] text-green-200 flex items-center justify-end gap-1">
@@ -88,15 +89,14 @@
           class="flex-1 bg-white border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-green-600" />
         <button onclick="handleBarcodeInput()" class="bg-slate-800 text-white px-4 rounded-xl font-bold text-sm">เพิ่ม</button>
       </div>
-      
-<!-- ช่องค้นหาชื่อสินค้า & ปุ่มกรองหมวดหมู่ -->
-<div class="space-y-2 mt-2">
-  <input id="product-search-input" type="text" oninput="filterQuickProducts()"
-    placeholder="ค้นหาชื่อสินค้า (เช่น เบียร์, น้ำมัน, ไอติม)..."
-    class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-green-600" />
-  <div id="category-filter-bar" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
-</div>
 
+      <!-- ช่องค้นหาชื่อสินค้า & ปุ่มกรองหมวดหมู่ -->
+      <div class="space-y-2 mt-2">
+        <input id="product-search-input" type="text" oninput="filterQuickProducts()"
+          placeholder="ค้นหาชื่อสินค้า (เช่น เบียร์, น้ำมัน, ไอติม)..."
+          class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-green-600" />
+        <div id="category-filter-bar" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+      </div>
 
       <div id="quick-products-grid" class="grid grid-cols-2 gap-2.5"></div>
 
@@ -133,61 +133,62 @@
           <button onclick="openDebtModal()" class="bg-rose-600 text-white py-2.5 rounded-xl font-bold text-sm shadow">📝 เซ็น/ค้างจ่าย</button>
         </div>
       </div>
-    <!-- กล่องเจ้าหนี้ & ลูกหนี้ร้านค้า -->
-<div id="ledger-section" class="mt-4 space-y-3">
-  <div class="grid grid-cols-2 gap-2.5">
-    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
-      <div class="text-xs text-rose-700 font-semibold">ยอดรวมเจ้าหนี้ร้านค้า</div>
-      <div id="total-creditors" class="text-xl font-bold text-rose-800 mt-0.5">฿0</div>
-    </div>
-    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
-      <div class="text-xs text-amber-700 font-semibold">ยอดรวมลูกหนี้ร้านค้า</div>
-      <div id="total-debtors" class="text-xl font-bold text-amber-800 mt-0.5">฿0</div>
-    </div>
-  </div>
 
-  <!-- ฟอร์มเพิ่มรายชื่อ / ตั้งยอดเจ้าหนี้หรือลูกหนี้ -->
-  <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
-    <div class="text-sm font-bold text-slate-800">เพิ่ม/บันทึก เจ้าหนี้ • ลูกหนี้รายคน</div>
-    <div class="grid grid-cols-2 gap-2">
-      <select id="ledger-type" class="border rounded-xl px-3 py-2 text-sm bg-slate-50">
-        <option value="debtor">ลูกหนี้ร้านค้า</option>
-        <option value="creditor">เจ้าหนี้ร้านค้า</option>
-      </select>
-      <input id="ledger-name" type="text" placeholder="ชื่อคน / ชื่อร้านยี่ปั๊ว"
-        class="border rounded-xl px-3 py-2 text-sm" />
-    </div>
-    <div class="grid grid-cols-2 gap-2">
-      <input id="ledger-amount" type="number" min="0" step="0.01" placeholder="ยอดเงิน (บาท)"
-        class="border rounded-xl px-3 py-2 text-sm" />
-      <button onclick="saveLedgerEntry()"
-        class="bg-slate-900 text-white rounded-xl py-2 text-sm font-bold">
-        + บันทึกยอด
-      </button>
-    </div>
-  </div>
+      <!-- กล่องเจ้าหนี้ & ลูกหนี้ร้านค้า -->
+      <div id="ledger-section" class="mt-4 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+            <div class="text-xs text-rose-700 font-semibold">ยอดรวมเจ้าหนี้ร้านค้า</div>
+            <div id="total-creditors" class="text-xl font-bold text-rose-800 mt-0.5">฿0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <div class="text-xs text-amber-700 font-semibold">ยอดรวมลูกหนี้ร้านค้า</div>
+            <div id="total-debtors" class="text-xl font-bold text-amber-800 mt-0.5">฿0</div>
+          </div>
+        </div>
 
-  <!-- รายชื่อแยกเป็นคนๆ + ปุ่มตัดชำระ -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-    <div class="bg-white border border-slate-200 rounded-2xl p-3">
-      <div class="text-sm font-bold text-rose-700 mb-2">รายชื่อเจ้าหนี้</div>
-      <div id="creditors-list" class="space-y-2 text-sm"></div>
-    </div>
-    <div class="bg-white border border-slate-200 rounded-2xl p-3">
-      <div class="text-sm font-bold text-amber-700 mb-2">รายชื่อลูกหนี้</div>
-      <div id="debtors-list" class="space-y-2 text-sm"></div>
-    </div>
-  </div>
-</div>
+        <!-- ฟอร์มเพิ่มรายชื่อ / ตั้งยอดเจ้าหนี้หรือลูกหนี้ -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+          <div class="text-sm font-bold text-slate-800">เพิ่ม/บันทึก เจ้าหนี้ • ลูกหนี้รายคน</div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="ledger-type" class="border rounded-xl px-3 py-2 text-sm bg-slate-50">
+              <option value="debtor">ลูกหนี้ร้านค้า</option>
+              <option value="creditor">เจ้าหนี้ร้านค้า</option>
+            </select>
+            <input id="ledger-name" type="text" placeholder="ชื่อคน / ชื่อร้านยี่ปั๊ว"
+              class="border rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ledger-amount" type="number" min="0" step="0.01" placeholder="ยอดเงิน (บาท)"
+              class="border rounded-xl px-3 py-2 text-sm" />
+            <button onclick="saveLedgerEntry()"
+              class="bg-slate-900 text-white rounded-xl py-2 text-sm font-bold">
+              + บันทึกยอด
+            </button>
+          </div>
+        </div>
 
+        <!-- รายชื่อแยกเป็นคนๆ + ปุ่มตัดชำระ -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3">
+            <div class="text-sm font-bold text-rose-700 mb-2">รายชื่อเจ้าหนี้</div>
+            <div id="creditors-list" class="space-y-2 text-sm"></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3">
+            <div class="text-sm font-bold text-amber-700 mb-2">รายชื่อลูกหนี้</div>
+            <div id="debtors-list" class="space-y-2 text-sm"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 3: สต็อกสินค้า (แยกออกจากหน้าขาย) -->
     <section id="tab-stock" class="hidden space-y-3">
       <div class="flex justify-between items-center">
-        <h2 class="text-lg font-bold text-slate-800">📦 จัดการสต็อก & รูปสินค้า</h2>
+        <h2 class="text-lg font-bold text-slate-800">📦 จัดการสต็อก & หมวดหมู่สินค้า</h2>
         <button onclick="openAddProductModal()" class="bg-blue-600 text-white px-3 py-2 rounded-xl text-xs font-bold shadow">+ เพิ่มสินค้าใหม่</button>
       </div>
+      <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="stock-category-filter-bar"></div>
       <div id="stock-list" class="space-y-2.5"></div>
     </section>
 
@@ -220,7 +221,6 @@
         </div>
       </div>
 
-      <!-- การ์ดสรุปยอด (แยก ร้าน / โต๊ะ / ออนไลน์ / รายจ่าย) -->
       <div class="grid grid-cols-2 gap-2.5">
         <div class="bg-white p-3.5 rounded-2xl shadow-sm border-l-4 border-green-600">
           <div class="text-xs text-slate-500">รายรับร้านของชำ</div>
@@ -248,7 +248,7 @@
         <button onclick="openAddExpenseModal()" class="bg-rose-500 text-white px-3 py-2 rounded-xl text-xs font-bold shadow">+ บันทึกรายจ่าย</button>
       </div>
 
-      <!-- ปฏิทินรายวัน (สไตล์เหมือนภาพอ้างอิง) -->
+      <!-- ปฏิทินรายวัน -->
       <div class="bg-[#fdfaf2] rounded-2xl p-4 shadow-sm border border-amber-200/80 space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="font-bold text-base text-slate-800">🗓️ ปฏิทินรายวัน</h3>
@@ -281,19 +281,19 @@
         <h3 class="font-bold text-sm text-slate-800">🧾 รายการบิล (กด "แก้ไข" เพื่อแก้บิลที่กดผิด)</h3>
         <div id="tx-list" class="space-y-2 text-sm max-h-72 overflow-y-auto"></div>
       </div>
-      <!-- สรุปรายงานเจ้าหนี้-ลูกหนี้ในหน้าสรุป -->
-<div id="summary-ledger-card" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
-  <div class="flex items-center justify-between">
-    <h3 class="font-bold text-slate-800">สรุปเจ้าหนี้ & ลูกหนี้ร้านค้า</h3>
-    <span id="summary-net-ledger" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100">สุทธิ ฿0</span>
-  </div>
-  <div class="grid grid-cols-2 gap-3 text-sm">
-    <div>เจ้าหนี้คงค้าง: <strong id="summary-creditors-total" class="text-rose-700">฿0</strong></div>
-    <div>ลูกหนี้คงค้าง: <strong id="summary-debtors-total" class="text-amber-700">฿0</strong></div>
-  </div>
-  <div id="summary-ledger-top" class="text-xs text-slate-600 pt-1 border-t border-slate-100"></div>
-</div>
 
+      <!-- สรุปรายงานเจ้าหนี้-ลูกหนี้ในหน้าสรุป -->
+      <div id="summary-ledger-card" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-800">สรุปเจ้าหนี้ & ลูกหนี้ร้านค้า</h3>
+          <span id="summary-net-ledger" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100">สุทธิ ฿0</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div>เจ้าหนี้คงค้าง: <strong id="summary-creditors-total" class="text-rose-700">฿0</strong></div>
+          <div>ลูกหนี้คงค้าง: <strong id="summary-debtors-total" class="text-amber-700">฿0</strong></div>
+        </div>
+        <div id="summary-ledger-top" class="text-xs text-slate-600 pt-1 border-t border-slate-100"></div>
+      </div>
     </section>
   </main>
 
@@ -317,7 +317,7 @@
     </button>
   </nav>
 
-  <!-- Modal: หยอดเหรียญนาทีโต๊ะสนุ๊ก (1 บาท = 1 นาที) -->
+  <!-- Modal: หยอดเหรียญนาทีโต๊ะสนุ๊ก -->
   <div id="modal-coin-table" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3">
       <h3 class="text-lg font-bold" id="coin-modal-title">หยอดเหรียญนาที</h3>
@@ -344,13 +344,26 @@
     </div>
   </div>
 
-  <!-- Modal: เพิ่ม/แก้ไขสินค้า + รูปภาพ -->
+  <!-- Modal: เพิ่ม/แก้ไขสินค้า + หมวดหมู่ + รูปภาพ -->
   <div id="modal-product" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3">
       <h3 class="text-lg font-bold" id="prod-modal-title">เพิ่มสินค้า</h3>
       <input type="hidden" id="edit-prod-id" />
       <input id="prod-barcode" type="text" placeholder="บาร์โค้ด (ไม่บังคับ)" class="w-full border rounded-xl px-3 py-2 text-sm" />
       <input id="prod-name" type="text" placeholder="ชื่อสินค้า" class="w-full border rounded-xl px-3 py-2 text-sm" />
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">หมวดหมู่สินค้า</label>
+        <select id="prod-category" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50">
+          <option value="drink">เครื่องดื่ม & น้ำแข็ง</option>
+          <option value="alcohol">เหล้า & เบียร์</option>
+          <option value="icecream">ไอศกรีม</option>
+          <option value="snack">ขนม & กับแกล้ม</option>
+          <option value="grocery">บะหมี่ & ของแห้ง</option>
+          <option value="fuel">น้ำมันขวด & รถ</option>
+          <option value="home">ของใช้ในบ้าน</option>
+          <option value="other" selected>อื่นๆ</option>
+        </select>
+      </div>
       <div class="grid grid-cols-2 gap-2">
         <input id="prod-price" type="number" placeholder="ราคาขาย (฿)" class="w-full border rounded-xl px-3 py-2 text-sm" />
         <input id="prod-stock" type="number" placeholder="จำนวนสต็อก" class="w-full border rounded-xl px-3 py-2 text-sm" />
@@ -367,7 +380,7 @@
     </div>
   </div>
 
-  <!-- Modal: บันทึกรายจ่ายต้นทุน (แยก ร้าน / โต๊ะ) -->
+  <!-- Modal: บันทึกรายจ่ายต้นทุน -->
   <div id="modal-expense" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3">
       <h3 class="text-lg font-bold text-rose-700">💸 บันทึกรายจ่ายต้นทุน</h3>
@@ -384,7 +397,7 @@
     </div>
   </div>
 
-  <!-- Modal: แก้ไขบิลที่กดผิด -->
+  <!-- Modal: แก้ไขบิล -->
   <div id="modal-edit-tx" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3">
       <h3 class="text-lg font-bold">✏️ แก้ไขรายการบิล</h3>
@@ -408,10 +421,11 @@
       <button onclick="closeModal('modal-assign-table')" class="w-full py-2.5 bg-slate-200 rounded-xl font-semibold">ยกเลิก</button>
     </div>
   </div>
+
   <div id="modal-debt" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3">
       <h3 class="text-lg font-bold">บันทึกยอดเซ็น / ค้างจ่าย</h3>
-      <input id="debt-name" type="text" placeholder="ชื่อลูกค้า" class="w-full border-2 rounded-xl px-3 py-2.5 text-sm" />
+      <input id="debt-name" type="text" placeholder="ชื่อลูกค้า (จะถูกเพิ่มเป็นลูกหนี้ร้านค้า)" class="w-full border-2 rounded-xl px-3 py-2.5 text-sm" />
       <div class="flex gap-2">
         <button onclick="closeModal('modal-debt')" class="flex-1 py-2.5 bg-slate-200 rounded-xl font-semibold">ยกเลิก</button>
         <button onclick="confirmDebt()" class="flex-1 py-2.5 bg-rose-600 text-white rounded-xl font-bold">บันทึก</button>
@@ -419,7 +433,7 @@
     </div>
   </div>
 
-  <!-- Modal: หน้าลูกค้าสั่งของออนไลน์ (สแกนจ่ายเท่านั้น) -->
+  <!-- Modal: หน้าลูกค้าสั่งของออนไลน์ (สแกนจ่ายเท่านั้น + หมวดหมู่เหมือนหลังบ้าน) -->
   <div id="modal-customer-order" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-50">
     <div class="bg-white rounded-2xl p-4 w-full max-w-md max-h-[90vh] overflow-y-auto space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -435,6 +449,13 @@
         <input id="cust-time" type="text" placeholder="เวลารับ/ส่ง เช่น 17:30" class="border rounded-xl px-3 py-2 text-sm" />
       </div>
       <input id="cust-address" type="text" placeholder="ที่อยู่จัดส่ง (ถ้าสั่งล่วงหน้าใส่ - ได้)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+
+      <div class="space-y-1.5">
+        <input id="cust-search-input" type="text" oninput="renderCustomerProducts()"
+          placeholder="ค้นหาสินค้าออนไลน์..." class="w-full border rounded-xl px-3 py-1.5 text-xs" />
+        <div id="cust-category-bar" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+      </div>
+
       <div id="cust-products" class="grid grid-cols-2 gap-2"></div>
       <div class="bg-sky-50 p-3 rounded-xl border border-sky-200 space-y-2 text-center">
         <div class="text-sm font-bold">ยอดที่ต้องสแกนจ่าย: <span id="cust-total" class="text-sky-700 text-lg">0 ฿</span></div>
@@ -450,25 +471,32 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // =========================================================================
-    // [1] แก้ค่า Firebase Config ของคุณตรงนี้
-    // =========================================================================
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyA_SLAHMFO0E2pv7L6Gm9YxevcCpoTpW4Q",
-  authDomain: "my-shop-dev-45ea6.firebaseapp.com",
-  databaseURL: "https://my-shop-dev-45ea6-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "my-shop-dev-45ea6",
-  storageBucket: "my-shop-dev-45ea6.firebasestorage.app",
-  messagingSenderId: "236824289693",
-  appId: "1:236824289693:web:2360b74e9ce75099158f74",
-  measurementId: "G-0P31N16B36"
-};
-    // [2] ใส่เบอร์พร้อมเพย์ของร้าน (สำหรับสร้าง QR สแกนรับเงิน)
+    const firebaseConfig = {
+      apiKey: "AIzaSyA_SLAHMFO0E2pv7L6Gm9YxevcCpoTpW4Q",
+      authDomain: "my-shop-dev-45ea6.firebaseapp.com",
+      databaseURL: "https://my-shop-dev-45ea6-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "my-shop-dev-45ea6",
+      storageBucket: "my-shop-dev-45ea6.firebasestorage.app",
+      messagingSenderId: "236824289693",
+      appId: "1:236824289693:web:2360b74e9ce75099158f74",
+      measurementId: "G-0P31N16B36"
+    };
     const PROMPTPAY_ID = "4670600006929";
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
+
+    const PRODUCT_CATEGORIES = [
+      { key: "all",      label: "ทั้งหมด" },
+      { key: "drink",    label: "เครื่องดื่ม & น้ำแข็ง" },
+      { key: "alcohol",  label: "เหล้า & เบียร์" },
+      { key: "icecream", label: "ไอศกรีม" },
+      { key: "snack",    label: "ขนม & กับแกล้ม" },
+      { key: "grocery",  label: "บะหมี่ & ของแห้ง" },
+      { key: "fuel",     label: "น้ำมันขวด & รถ" },
+      { key: "home",     label: "ของใช้ในบ้าน" },
+      { key: "other",    label: "อื่นๆ" }
+    ];
 
     const todayKey = new Date().toISOString().slice(0, 10);
     let calDate = new Date();
@@ -477,14 +505,17 @@ const firebaseConfig = {
     let soundEnabled = false;
     let knownOnlineIds = new Set();
     let firstOnlineLoad = true;
+    let activeCategory = 'all';
+    let stockActiveCategory = 'all';
+    let custActiveCategory = 'all';
 
     let state = { tables: {}, products: {}, transactionsByDate: {}, expensesByDate: {}, debts: {}, onlineOrders: {} };
     let cart = [];
     let custCart = {};
     let activeCoinTableId = null;
     let tempProductImage = '';
+    const ledgerState = { creditors: {}, debtors: {} };
 
-    // เสียงแจ้งเตือนออเดอร์เข้า (Web Audio API ไม่ต้องพึ่งไฟล์เสียงภายนอก)
     let audioCtx = null;
     function enableSoundAlert() {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -510,11 +541,9 @@ const firebaseConfig = {
     }
 
     function promptPayQrUrl(amount) {
-      // ใช้ QR PromptPay สาธารณะ (หรือเปลี่ยนเป็นรูป QR ธนาคารของร้านได้)
       return `https://promptpay.io/${PROMPTPAY_ID}/${Math.max(0, Number(amount) || 0)}.png`;
     }
 
-    // Realtime Listeners
     db.ref('.info/connected').on('value', snap => {
       const online = snap.val() === true;
       document.getElementById('db-dot').className = `w-2 h-2 rounded-full inline-block ${online ? 'bg-green-300' : 'bg-red-400'}`;
@@ -536,7 +565,9 @@ const firebaseConfig = {
     db.ref('products').on('value', snap => {
       state.products = snap.val() || {};
       renderProducts();
+      renderStockCategoryBar();
       renderStockList();
+      renderCustCategoryBar();
       renderCustomerProducts();
     });
 
@@ -574,7 +605,6 @@ const firebaseConfig = {
       renderSummaryAll();
     });
 
-    // Tabs
     function switchTab(tab) {
       ['snooker', 'grocery', 'stock', 'online', 'summary'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
@@ -584,7 +614,51 @@ const firebaseConfig = {
     }
     function hideOnlineBanner() { document.getElementById('online-alert-banner').classList.add('hidden'); }
 
-    // Snooker (1 บาท = 1 นาที)
+    // Category filter (POS)
+    function renderCategoryFilterBar() {
+      const bar = document.getElementById('category-filter-bar');
+      if (!bar) return;
+      bar.innerHTML = PRODUCT_CATEGORIES.map((c) => {
+        const isActive = activeCategory === c.key;
+        const cls = isActive ? 'bg-green-700 text-white border-green-700' : 'bg-white text-slate-700 border-slate-300';
+        return `<button type="button" onclick="selectCategory('${c.key}')" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border ${cls}">${c.label}</button>`;
+      }).join('');
+    }
+    function selectCategory(catKey) {
+      activeCategory = catKey;
+      renderCategoryFilterBar();
+      filterQuickProducts();
+    }
+    function filterQuickProducts() {
+      const q = (document.getElementById('product-search-input')?.value || '').trim().toLowerCase();
+      const grid = document.getElementById('quick-products-grid');
+      if (!grid) return;
+      Array.from(grid.children).forEach((card) => {
+        const text = (card.textContent || '').toLowerCase();
+        const cat = (card.dataset.category || 'other').toLowerCase();
+        const matchCat = activeCategory === 'all' || cat === activeCategory;
+        const matchText = !q || text.includes(q);
+        card.classList.toggle('hidden', !(matchCat && matchText));
+      });
+    }
+
+    // Category filter (Stock)
+    function renderStockCategoryBar() {
+      const bar = document.getElementById('stock-category-filter-bar');
+      if (!bar) return;
+      bar.innerHTML = PRODUCT_CATEGORIES.map((c) => {
+        const isActive = stockActiveCategory === c.key;
+        const cls = isActive ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-300';
+        return `<button type="button" onclick="selectStockCategory('${c.key}')" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border ${cls}">${c.label}</button>`;
+      }).join('');
+    }
+    function selectStockCategory(catKey) {
+      stockActiveCategory = catKey;
+      renderStockCategoryBar();
+      renderStockList();
+    }
+
+    // Snooker
     function formatSec(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
@@ -620,8 +694,7 @@ const firebaseConfig = {
       const baht = Math.floor(Number(document.getElementById('coin-amount').value));
       if (!baht || baht < 1) return alert('หยอดขั้นต่ำ 1 บาท (1 นาที) ครับ');
       const t = state.tables[activeCoinTableId];
-      const addSec = baht * 60;
-      db.ref(`tables/${activeCoinTableId}`).update({ light_on: true, remaining_sec: (t.remaining_sec || 0) + addSec });
+      db.ref(`tables/${activeCoinTableId}`).update({ light_on: true, remaining_sec: (t.remaining_sec || 0) + baht * 60 });
       db.ref(`transactions/${todayKey}`).push({ category: 'snooker', channel: 'coin', label: `หยอดเหรียญ ${t.name} (${baht} นาที)`, amount: baht, time: nowHM() });
       closeModal('modal-coin-table');
     }
@@ -631,11 +704,11 @@ const firebaseConfig = {
       db.ref(`tables/${id}`).update({ light_on: false, remaining_sec: 0, current_bill: 0 });
     }
 
-    // Grocery + Cash Change + Scan Pay
+    // Grocery
     function renderProducts() {
       const list = Object.values(state.products);
       document.getElementById('quick-products-grid').innerHTML = list.map(p => `
-        <button onclick="addToCart('${p.id}')" class="bg-white border rounded-2xl p-2.5 text-left shadow-sm flex gap-2.5 items-center">
+        <button data-category="${p.category || 'other'}" onclick="addToCart('${p.id}')" class="bg-white border rounded-2xl p-2.5 text-left shadow-sm flex gap-2.5 items-center">
           <img src="${p.image || 'https://via.placeholder.com/64?text=Item'}" class="w-14 h-14 rounded-xl object-cover bg-slate-100 shrink-0" />
           <div class="min-w-0 flex-1">
             <div class="font-bold text-sm truncate">${p.name}</div>
@@ -644,6 +717,7 @@ const firebaseConfig = {
           </div>
         </button>
       `).join('');
+      filterQuickProducts();
     }
     function handleBarcodeInput() {
       const el = document.getElementById('barcode-input');
@@ -677,8 +751,7 @@ const firebaseConfig = {
     function calcChange() {
       const total = getCartTotal();
       const recv = Number(document.getElementById('cash-received').value || 0);
-      const diff = recv - total;
-      document.getElementById('cash-change').innerText = `${recv > 0 ? Math.max(0, diff) : 0} บาท`;
+      document.getElementById('cash-change').innerText = `${recv > 0 ? Math.max(0, recv - total) : 0} บาท`;
     }
     function deductStockFromCart() {
       cart.forEach(c => {
@@ -735,33 +808,57 @@ const firebaseConfig = {
       clearCart();
     }
     function openDebtModal() { if (getCartTotal()) document.getElementById('modal-debt').classList.replace('hidden', 'flex'); }
-    function confirmDebt() {
+    async function confirmDebt() {
       const name = document.getElementById('debt-name').value.trim();
-      if (!name) return alert('ใส่ชื่อลูกค้า');
+      const total = getCartTotal();
+      if (!name || !total) return alert('ใส่ชื่อลูกค้าและเลือกสินค้าก่อนครับ');
       deductStockFromCart();
-      db.ref('debts').push({ name, amount: getCartTotal(), time: nowHM(), paid: false });
+      await db.ref('debts').push({ name, amount: total, time: nowHM(), paid: false });
+      await addCreditSaleToDebtor(name, total, 'เซ็น/ค้างจ่ายหน้าขายของ');
       document.getElementById('debt-name').value = '';
       closeModal('modal-debt');
       clearCart();
     }
 
-    // Stock + Image upload (compressed)
+    // Stock + Quick Category Edit
     function renderStockList() {
-      const list = Object.values(state.products);
-      document.getElementById('stock-list').innerHTML = list.map(p => `
-        <div class="bg-white rounded-2xl p-3 border flex items-center gap-3">
-          <img src="${p.image || 'https://via.placeholder.com/64?text=Item'}" class="w-14 h-14 rounded-xl object-cover bg-slate-100" />
-          <div class="flex-1 min-w-0">
-            <div class="font-bold text-sm truncate">${p.name}</div>
-            <div class="text-xs text-slate-500">${p.price} ฿ • สต็อก: <span class="font-bold text-slate-800">${p.stock}</span></div>
+      const list = Object.values(state.products).filter(p => {
+        const cat = (p.category || 'other').toLowerCase();
+        return stockActiveCategory === 'all' || cat === stockActiveCategory;
+      });
+      const catOptions = PRODUCT_CATEGORIES.filter(c => c.key !== 'all');
+      document.getElementById('stock-list').innerHTML = list.map(p => {
+        const curCat = p.category || 'other';
+        const optsHtml = catOptions.map(c =>
+          `<option value="${c.key}" ${curCat === c.key ? 'selected' : ''}>${c.label}</option>`
+        ).join('');
+        return `
+          <div class="bg-white rounded-2xl p-3 border space-y-2">
+            <div class="flex items-center gap-3">
+              <img src="${p.image || 'https://via.placeholder.com/64?text=Item'}" class="w-14 h-14 rounded-xl object-cover bg-slate-100" />
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-sm truncate">${p.name}</div>
+                <div class="text-xs text-slate-500">${p.price} ฿ • สต็อก: <span class="font-bold text-slate-800">${p.stock}</span></div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="adjustStock('${p.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-200 font-bold">-</button>
+                <button onclick="adjustStock('${p.id}', 1)" class="w-8 h-8 rounded-lg bg-green-600 text-white font-bold">+</button>
+                <button onclick="openEditProductModal('${p.id}')" class="px-2.5 h-8 rounded-lg bg-blue-600 text-white text-xs font-bold">แก้</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+              <span class="text-[11px] text-slate-500">หมวดหมู่:</span>
+              <select onchange="updateProductCategory('${p.id}', this.value)" class="text-xs border rounded-lg px-2 py-1 bg-slate-50 font-semibold text-slate-700">
+                ${optsHtml}
+              </select>
+            </div>
           </div>
-          <div class="flex items-center gap-1">
-            <button onclick="adjustStock('${p.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-200 font-bold">-</button>
-            <button onclick="adjustStock('${p.id}', 1)" class="w-8 h-8 rounded-lg bg-green-600 text-white font-bold">+</button>
-            <button onclick="openEditProductModal('${p.id}')" class="px-2.5 h-8 rounded-lg bg-blue-600 text-white text-xs font-bold">แก้</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('') || '<div class="text-center text-slate-400 text-sm py-4">ไม่มีสินค้าในหมวดนี้</div>';
+    }
+    function updateProductCategory(id, category) {
+      if (!id) return;
+      db.ref(`products/${id}/category`).set(category || 'other');
     }
     function adjustStock(id, delta) {
       const cur = Number(state.products[id]?.stock || 0);
@@ -771,6 +868,7 @@ const firebaseConfig = {
       document.getElementById('prod-modal-title').innerText = 'เพิ่มสินค้าใหม่';
       document.getElementById('edit-prod-id').value = '';
       ['prod-barcode','prod-name','prod-price','prod-stock','prod-img-url'].forEach(i => document.getElementById(i).value = '');
+      document.getElementById('prod-category').value = stockActiveCategory !== 'all' ? stockActiveCategory : 'other';
       tempProductImage = '';
       document.getElementById('modal-product').classList.replace('hidden', 'flex');
     }
@@ -780,6 +878,7 @@ const firebaseConfig = {
       document.getElementById('edit-prod-id').value = p.id;
       document.getElementById('prod-barcode').value = p.barcode || '';
       document.getElementById('prod-name').value = p.name || '';
+      document.getElementById('prod-category').value = p.category || 'other';
       document.getElementById('prod-price').value = p.price || 0;
       document.getElementById('prod-stock').value = p.stock || 0;
       tempProductImage = p.image || '';
@@ -806,6 +905,7 @@ const firebaseConfig = {
     function saveProduct() {
       const id = document.getElementById('edit-prod-id').value;
       const name = document.getElementById('prod-name').value.trim();
+      const category = document.getElementById('prod-category').value || 'other';
       const price = Number(document.getElementById('prod-price').value);
       const stock = Number(document.getElementById('prod-stock').value) || 0;
       const barcode = document.getElementById('prod-barcode').value.trim();
@@ -813,19 +913,43 @@ const firebaseConfig = {
       if (!name || !price) return alert('กรอกชื่อและราคา');
       const image = url || tempProductImage || '';
       const ref = id ? db.ref(`products/${id}`) : db.ref('products').push();
-      ref.set({ id: ref.key, barcode, name, price, stock, image });
+      ref.set({ id: ref.key, barcode, name, category, price, stock, image });
       closeModal('modal-product');
     }
 
-    // Online Order (Scan Pay Only)
+    // Online Order + Category Filter (ตรงกับหลังบ้าน)
+    function renderCustCategoryBar() {
+      const bar = document.getElementById('cust-category-bar');
+      if (!bar) return;
+      bar.innerHTML = PRODUCT_CATEGORIES.map((c) => {
+        const isActive = custActiveCategory === c.key;
+        const cls = isActive ? 'bg-sky-700 text-white border-sky-700' : 'bg-white text-slate-700 border-slate-300';
+        return `<button type="button" onclick="selectCustCategory('${c.key}')" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${cls}">${c.label}</button>`;
+      }).join('');
+    }
+    function selectCustCategory(catKey) {
+      custActiveCategory = catKey;
+      renderCustCategoryBar();
+      renderCustomerProducts();
+    }
     function openCustomerOrderModal() {
       custCart = {};
+      custActiveCategory = 'all';
+      const s = document.getElementById('cust-search-input');
+      if (s) s.value = '';
+      renderCustCategoryBar();
       renderCustomerProducts();
       updateCustTotal();
       document.getElementById('modal-customer-order').classList.replace('hidden', 'flex');
     }
     function renderCustomerProducts() {
-      const list = Object.values(state.products);
+      const q = (document.getElementById('cust-search-input')?.value || '').trim().toLowerCase();
+      const list = Object.values(state.products).filter(p => {
+        const cat = (p.category || 'other').toLowerCase();
+        const matchCat = custActiveCategory === 'all' || cat === custActiveCategory;
+        const matchText = !q || (p.name || '').toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
       document.getElementById('cust-products').innerHTML = list.map(p => `
         <button type="button" onclick="toggleCustItem('${p.id}')" class="border rounded-xl p-2 text-left bg-slate-50">
           <div class="font-bold text-xs">${p.name} (${p.price}฿)</div>
@@ -886,7 +1010,7 @@ const firebaseConfig = {
       db.ref(`transactions/${o.dateKey || todayKey}`).push({ category: 'online', channel: 'qr', label: `ออนไลน์ (${o.name}): ${o.itemsText}`, amount: o.amount, time: nowHM() });
     }
 
-    // Expenses + Calendar + Report Mode + Edit Tx
+    // Expenses + Calendar + Summary
     function openAddExpenseModal() { document.getElementById('modal-expense').classList.replace('hidden', 'flex'); }
     function saveExpense() {
       const category = document.getElementById('exp-category').value;
@@ -1014,263 +1138,131 @@ const firebaseConfig = {
     function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); }
 
     document.getElementById('header-date').innerText = new Date().toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  // [3] รหัส PIN 6 หลักเริ่มต้นของหลังบ้าน (เปลี่ยนได้)
-const DEFAULT_ADMIN_PIN = "123456";
-const ADMIN_PIN_KEY = "shop_admin_pin_6";
-const ADMIN_UNLOCK_KEY = "shop_admin_unlocked_session";
 
-function getAdminPin() {
-  return localStorage.getItem(ADMIN_PIN_KEY) || DEFAULT_ADMIN_PIN;
-}
+    // PIN Lock
+    const DEFAULT_ADMIN_PIN = "123456";
+    const ADMIN_PIN_KEY = "shop_admin_pin_6";
+    const ADMIN_UNLOCK_KEY = "shop_admin_unlocked_session";
+    function getAdminPin() { return localStorage.getItem(ADMIN_PIN_KEY) || DEFAULT_ADMIN_PIN; }
+    function lockAdmin() {
+      sessionStorage.removeItem(ADMIN_UNLOCK_KEY);
+      const input = document.getElementById("admin-pin-input");
+      const err = document.getElementById("admin-pin-error");
+      if (input) input.value = "";
+      if (err) err.classList.add("hidden");
+      document.getElementById("admin-lock-screen").classList.remove("hidden");
+    }
+    function unlockAdmin() {
+      const input = document.getElementById("admin-pin-input");
+      const err = document.getElementById("admin-pin-error");
+      if ((input.value || "").trim() === getAdminPin()) {
+        sessionStorage.setItem(ADMIN_UNLOCK_KEY, "1");
+        err.classList.add("hidden");
+        document.getElementById("admin-lock-screen").classList.add("hidden");
+      } else {
+        err.classList.remove("hidden");
+        input.value = "";
+        input.focus();
+      }
+    }
+    if (sessionStorage.getItem(ADMIN_UNLOCK_KEY) === "1") {
+      document.getElementById("admin-lock-screen").classList.add("hidden");
+    }
 
-function setAdminPin(newPin) {
-  if (!/^\d{6}$/.test(newPin)) return alert("ต้องเป็นตัวเลข 6 หลักเท่านั้นครับ");
-  localStorage.setItem(ADMIN_PIN_KEY, newPin);
-  alert("เปลี่ยนรหัส PIN 6 หลักเรียบร้อยแล้ว");
-}
+    // Creditors & Debtors Ledger
+    function fmtBaht(n) { return "฿" + Number(n || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 }); }
+    function normalizePersonKey(name) { return String(name || "").trim().toLowerCase().replace(/\s+/g, "_"); }
 
-function lockAdmin() {
-  sessionStorage.removeItem(ADMIN_UNLOCK_KEY);
-  const input = document.getElementById("admin-pin-input");
-  const err = document.getElementById("admin-pin-error");
-  if (input) input.value = "";
-  if (err) err.classList.add("hidden");
-  document.getElementById("admin-lock-screen").classList.remove("hidden");
-}
+    async function addCreditSaleToDebtor(customerName, amount, sourceNote = "ยอดเซ็นหน้าขายของ") {
+      const cleanName = (customerName || "").trim();
+      const amt = Number(amount || 0);
+      if (!cleanName || amt <= 0) return;
+      const key = normalizePersonKey(cleanName);
+      const ref = db.ref(`debtors/${key}`);
+      await ref.transaction((curr) => {
+        const prev = curr || { name: cleanName, balance: 0 };
+        return {
+          name: prev.name || cleanName,
+          balance: Number(((Number(prev.balance) || 0) + amt).toFixed(2)),
+          lastSource: sourceNote,
+          updatedAt: Date.now()
+        };
+      });
+      await db.ref("debtLogs").push({ type: "debtor", action: "credit_sale", personKey: key, name: cleanName, amount: amt, at: Date.now() });
+    }
 
-function unlockAdmin() {
-  const input = document.getElementById("admin-pin-input");
-  const err = document.getElementById("admin-pin-error");
-  const entered = (input.value || "").trim();
+    async function saveLedgerEntry() {
+      const type = document.getElementById("ledger-type").value;
+      const name = (document.getElementById("ledger-name").value || "").trim();
+      const amount = Number(document.getElementById("ledger-amount").value || 0);
+      if (!name) return alert("กรอกชื่อเจ้าหนี้หรือลูกหนี้ก่อนครับ");
+      if (!(amount > 0)) return alert("กรอกยอดเงินให้มากกว่า 0 ครับ");
+      const key = normalizePersonKey(name);
+      const ref = db.ref(`${type}s/${key}`);
+      await ref.transaction((curr) => {
+        const prev = curr || { name, balance: 0 };
+        return { name: prev.name || name, balance: Number(((Number(prev.balance) || 0) + amount).toFixed(2)), updatedAt: Date.now() };
+      });
+      await db.ref("debtLogs").push({ type, action: "add", personKey: key, name, amount, at: Date.now() });
+      document.getElementById("ledger-name").value = "";
+      document.getElementById("ledger-amount").value = "";
+    }
 
-  if (entered === getAdminPin()) {
-    sessionStorage.setItem(ADMIN_UNLOCK_KEY, "1");
-    err.classList.add("hidden");
-    document.getElementById("admin-lock-screen").classList.add("hidden");
-  } else {
-    err.classList.remove("hidden");
-    input.value = "";
-    input.focus();
-  }
-}
+    async function settleLedger(type, key, fullBalance) {
+      const raw = prompt(`ตัดชำระ (${type === "debtor" ? "ลูกหนี้" : "เจ้าหนี้"})\nยอดคงค้าง ${fmtBaht(fullBalance)}\nใส่ยอดที่จ่ายจริง (เว้นว่าง = ตัดทั้งหมด):`, String(fullBalance));
+      if (raw === null) return;
+      const payAmt = raw.trim() === "" ? Number(fullBalance) : Number(raw);
+      if (!Number.isFinite(payAmt) || payAmt <= 0) return alert("ยอดตัดชำระไม่ถูกต้องครับ");
+      if (payAmt > Number(fullBalance)) return alert("ยอดตัดชำระเกินยอดคงค้างครับ");
+      const remaining = Number((Number(fullBalance) - payAmt).toFixed(2));
+      const ref = db.ref(`${type}s/${key}`);
+      const personName = (ledgerState[type + "s"][key] && ledgerState[type + "s"][key].name) || key;
+      if (remaining <= 0) await ref.remove();
+      else await ref.update({ balance: remaining, updatedAt: Date.now() });
+      await db.ref("debtLogs").push({ type, action: remaining <= 0 ? "settle_full" : "settle_partial", personKey: key, name: personName, amount: payAmt, remaining: Math.max(0, remaining), at: Date.now() });
+    }
 
-// ตรวจสถานะตอนเปิดหน้าเว็บ (ใช้ sessionStorage ปิดแท็บ/ปิดแอปแล้วล็อกใหม่)
-if (sessionStorage.getItem(ADMIN_UNLOCK_KEY) === "1") {
-  document.getElementById("admin-lock-screen").classList.add("hidden");
-}
-    const ledgerState = { creditors: {}, debtors: {} };
+    function renderLedgerUI() {
+      const credEntries = Object.entries(ledgerState.creditors || {}).filter(([, v]) => Number(v.balance) > 0);
+      const debtEntries = Object.entries(ledgerState.debtors || {}).filter(([, v]) => Number(v.balance) > 0);
+      const totalCred = credEntries.reduce((s, [, v]) => s + Number(v.balance || 0), 0);
+      const totalDebt = debtEntries.reduce((s, [, v]) => s + Number(v.balance || 0), 0);
 
-function fmtBaht(n) {
-  return "฿" + Number(n || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 });
-}
+      const renderRows = (entries, type) => entries.length
+        ? entries.map(([key, v]) => `
+            <div class="flex items-center justify-between gap-2 border border-slate-100 rounded-xl px-2.5 py-2">
+              <div>
+                <div class="font-semibold text-slate-800">${v.name}</div>
+                <div class="text-xs text-slate-500">คงค้าง ${fmtBaht(v.balance)}</div>
+              </div>
+              <button onclick="settleLedger('${type}', '${key}', ${Number(v.balance)})" class="bg-emerald-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold shrink-0">ตัดชำระ</button>
+            </div>
+          `).join("")
+        : `<div class="text-xs text-slate-400">ไม่มีรายการคงค้าง</div>`;
 
-function normalizePersonKey(name) {
-  return String(name || "").trim().toLowerCase().replace(/\s+/g, "_");
-}
+      const elCredList = document.getElementById("creditors-list");
+      const elDebtList = document.getElementById("debtors-list");
+      if (elCredList) elCredList.innerHTML = renderRows(credEntries, "creditor");
+      if (elDebtList) elDebtList.innerHTML = renderRows(debtEntries, "debtor");
 
-// เรียกฟังก์ชันนี้ตอนบันทึกบิลขายที่ "เซ็น / ค้างจ่าย"
-async function addCreditSaleToDebtor(customerName, amount, sourceNote = "ยอดเซ็นหน้าขายของ") {
-  const cleanName = (customerName || "").trim();
-  const amt = Number(amount || 0);
-  if (!cleanName || amt <= 0) return;
+      const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setText("total-creditors", fmtBaht(totalCred));
+      setText("total-debtors", fmtBaht(totalDebt));
+      setText("summary-creditors-total", fmtBaht(totalCred));
+      setText("summary-debtors-total", fmtBaht(totalDebt));
+      setText("summary-net-ledger", `ส่วนต่าง (ลูกหนี้-เจ้าหนี้) ${fmtBaht(totalDebt - totalCred)}`);
 
-  const key = normalizePersonKey(cleanName);
-  const ref = db.ref(`debtors/${key}`);
-  await ref.transaction((curr) => {
-    const prev = curr || { name: cleanName, balance: 0 };
-    return {
-      name: prev.name || cleanName,
-      balance: Number(((Number(prev.balance) || 0) + amt).toFixed(2)),
-      lastSource: sourceNote,
-      updatedAt: Date.now()
-    };
-  });
+      const topDebt = debtEntries.slice().sort((a, b) => b[1].balance - a[1].balance)[0];
+      const topCred = credEntries.slice().sort((a, b) => b[1].balance - a[1].balance)[0];
+      setText("summary-ledger-top", `ลูกหนี้สูงสุด: ${topDebt ? `${topDebt[1].name} (${fmtBaht(topDebt[1].balance)})` : "-"} | เจ้าหนี้สูงสุด: ${topCred ? `${topCred[1].name} (${fmtBaht(topCred[1].balance)})` : "-"}`);
+    }
 
-  await db.ref("debtLogs").push({
-    type: "debtor",
-    action: "credit_sale",
-    personKey: key,
-    name: cleanName,
-    amount: amt,
-    at: Date.now()
-  });
-}
+    db.ref("creditors").on("value", (snap) => { ledgerState.creditors = snap.val() || {}; renderLedgerUI(); });
+    db.ref("debtors").on("value", (snap) => { ledgerState.debtors = snap.val() || {}; renderLedgerUI(); });
 
-async function saveLedgerEntry() {
-  const type = document.getElementById("ledger-type").value; // 'debtor' | 'creditor'
-  const name = (document.getElementById("ledger-name").value || "").trim();
-  const amount = Number(document.getElementById("ledger-amount").value || 0);
-
-  if (!name) return alert("กรอกชื่อเจ้าหนี้หรือลูกหนี้ก่อนครับ");
-  if (!(amount > 0)) return alert("กรอกยอดเงินให้มากกว่า 0 ครับ");
-
-  const key = normalizePersonKey(name);
-  const ref = db.ref(`${type}s/${key}`);
-  await ref.transaction((curr) => {
-    const prev = curr || { name, balance: 0 };
-    return {
-      name: prev.name || name,
-      balance: Number(((Number(prev.balance) || 0) + amount).toFixed(2)),
-      updatedAt: Date.now()
-    };
-  });
-
-  await db.ref("debtLogs").push({
-    type,
-    action: "add",
-    personKey: key,
-    name,
-    amount,
-    at: Date.now()
-  });
-
-  document.getElementById("ledger-name").value = "";
-  document.getElementById("ledger-amount").value = "";
-}
-
-// ตัดชำระ: เว้นว่างหรือใส่ยอดเท่ากับคงค้าง = ปิดยอดทั้งหมด / ใส่น้อยกว่า = ตัดบางส่วน
-async function settleLedger(type, key, fullBalance) {
-  const raw = prompt(
-    `ตัดชำระ (${type === "debtor" ? "ลูกหนี้" : "เจ้าหนี้"})\nยอดคงค้าง ${fmtBaht(fullBalance)}\nใส่ยอดที่จ่ายจริง (เว้นว่าง = ตัดทั้งหมด):`,
-    String(fullBalance)
-  );
-  if (raw === null) return;
-
-  const payAmt = raw.trim() === "" ? Number(fullBalance) : Number(raw);
-  if (!Number.isFinite(payAmt) || payAmt <= 0) return alert("ยอดตัดชำระไม่ถูกต้องครับ");
-  if (payAmt > Number(fullBalance)) return alert("ยอดตัดชำระเกินยอดคงค้างครับ");
-
-  const remaining = Number((Number(fullBalance) - payAmt).toFixed(2));
-  const ref = db.ref(`${type}s/${key}`);
-  const personName = (ledgerState[type + "s"][key] && ledgerState[type + "s"][key].name) || key;
-
-  if (remaining <= 0) {
-    await ref.remove();
-  } else {
-    await ref.update({ balance: remaining, updatedAt: Date.now() });
-  }
-
-  await db.ref("debtLogs").push({
-    type,
-    action: remaining <= 0 ? "settle_full" : "settle_partial",
-    personKey: key,
-    name: personName,
-    amount: payAmt,
-    remaining: Math.max(0, remaining),
-    at: Date.now()
-  });
-}
-
-function renderLedgerUI() {
-  const credEntries = Object.entries(ledgerState.creditors || {}).filter(([, v]) => Number(v.balance) > 0);
-  const debtEntries = Object.entries(ledgerState.debtors || {}).filter(([, v]) => Number(v.balance) > 0);
-
-  const totalCred = credEntries.reduce((s, [, v]) => s + Number(v.balance || 0), 0);
-  const totalDebt = debtEntries.reduce((s, [, v]) => s + Number(v.balance || 0), 0);
-
-  const renderRows = (entries, type) => entries.length
-    ? entries.map(([key, v]) => `
-        <div class="flex items-center justify-between gap-2 border border-slate-100 rounded-xl px-2.5 py-2">
-          <div>
-            <div class="font-semibold text-slate-800">${v.name}</div>
-            <div class="text-xs text-slate-500">คงค้าง ${fmtBaht(v.balance)}</div>
-          </div>
-          <button onclick="settleLedger('${type}', '${key}', ${Number(v.balance)})"
-            class="bg-emerald-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold shrink-0">
-            ตัดชำระ
-          </button>
-        </div>
-      `).join("")
-    : `<div class="text-xs text-slate-400">ไม่มีรายการคงค้าง</div>`;
-
-  const elCredList = document.getElementById("creditors-list");
-  const elDebtList = document.getElementById("debtors-list");
-  if (elCredList) elCredList.innerHTML = renderRows(credEntries, "creditor");
-  if (elDebtList) elDebtList.innerHTML = renderRows(debtEntries, "debtor");
-
-  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  setText("total-creditors", fmtBaht(totalCred));
-  setText("total-debtors", fmtBaht(totalDebt));
-  setText("summary-creditors-total", fmtBaht(totalCred));
-  setText("summary-debtors-total", fmtBaht(totalDebt));
-
-  const net = totalDebt - totalCred;
-  setText("summary-net-ledger", `ส่วนต่าง (ลูกหนี้-เจ้าหนี้) ${fmtBaht(net)}`);
-
-  const topDebt = debtEntries.sort((a, b) => b[1].balance - a[1].balance)[0];
-  const topCred = credEntries.sort((a, b) => b[1].balance - a[1].balance)[0];
-  const elTop = document.getElementById("summary-ledger-top");
-  if (elTop) {
-    elTop.textContent =
-      `ลูกหนี้สูงสุด: ${topDebt ? `${topDebt[1].name} (${fmtBaht(topDebt[1].balance)})` : "-"} | ` +
-      `เจ้าหนี้สูงสุด: ${topCred ? `${topCred[1].name} (${fmtBaht(topCred[1].balance)})` : "-"}`;
-  }
-}
-
-db.ref("creditors").on("value", (snap) => {
-  ledgerState.creditors = snap.val() || {};
-  renderLedgerUI();
-});
-
-db.ref("debtors").on("value", (snap) => {
-  ledgerState.debtors = snap.val() || {};
-  renderLedgerUI();
-});
-
- const PRODUCT_CATEGORIES = [
-  { key: "all",      label: "ทั้งหมด" },
-  { key: "drink",    label: "เครื่องดื่ม & น้ำแข็ง" },
-  { key: "alcohol",  label: "เหล้า & เบียร์" },
-  { key: "icecream", label: "ไอศกรีม" },
-  { key: "snack",    label: "ขนม & กับแกล้ม" },
-  { key: "grocery",  label: "บะหมี่ & ของแห้ง" },
-  { key: "fuel",     label: "น้ำมันขวด & รถ" },
-  { key: "home",     label: "ของใช้ในบ้าน" },
-  { key: "other",    label: "อื่นๆ" }
-];
-
-let activeCategory = "all";
-
-function renderCategoryFilterBar() {
-  const bar = document.getElementById("category-filter-bar");
-  if (!bar) return;
-  bar.innerHTML = PRODUCT_CATEGORIES.map((c) => {
-    const isActive = activeCategory === c.key;
-    const cls = isActive
-      ? "bg-green-700 text-white border-green-700"
-      : "bg-white text-slate-700 border-slate-300";
-    return `<button type="button" onclick="selectCategory('${c.key}')"
-      class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border ${cls}">
-      ${c.label}
-    </button>`;
-  }).join("");
-}
-
-function selectCategory(catKey) {
-  activeCategory = catKey;
-  renderCategoryFilterBar();
-  filterQuickProducts();
-}
-
-function filterQuickProducts() {
-  const q = (document.getElementById("product-search-input")?.value || "").trim().toLowerCase();
-  const grid = document.getElementById("quick-products-grid");
-  if (!grid) return;
-
-  // กรองจากการ์ดสินค้าที่วาดอยู่ในหน้าเว็บแล้ว (ไม่ต้องรื้อฟังก์ชันเดิม)
-  const cards = Array.from(grid.children);
-  cards.forEach((card) => {
-    const text = (card.textContent || "").toLowerCase();
-    const cat = (card.dataset.category || "other").toLowerCase();
-    const matchCat = activeCategory === "all" || cat === activeCategory;
-    const matchText = !q || text.includes(q);
-    card.classList.toggle("hidden", !(matchCat && matchText));
-  });
-}
-
-// เรียกสร้างแถบหมวดหมู่ตอนเปิดหน้าเว็บ
-renderCategoryFilterBar();
-   
-</script>
+    renderCategoryFilterBar();
+    renderStockCategoryBar();
+    renderCustCategoryBar();
+  </script>
 </body>
 </html>
